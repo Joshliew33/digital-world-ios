@@ -131,6 +131,8 @@ public struct DeviceRule: Codable, Equatable, Identifiable, Sendable {
     public var manualRestSupported: Bool
     public var foods: [String]
     public var eggs: [String]
+    public var family: RuleFamily?
+    public var resolvedFamily: RuleFamily { family ?? DeviceRegistry.family(id) }
 }
 
 public struct Egg: Codable, Equatable, Identifiable, Sendable {

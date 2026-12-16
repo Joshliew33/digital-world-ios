@@ -142,7 +142,9 @@ final class WorldViewModel: ObservableObject {
     var species: Species? { state.flatMap { try? database?.species($0.pet.speciesID) } }
     var exportURL: URL? { store?.primaryURL }
     var display: DisplayMode { state?.settings.display ?? .color }
-    var isOriginal: Bool { state.map { DeviceRegistry.isColor($0.deviceID) } ?? false }
+    var ruleFamily: RuleFamily? { state.map { DeviceRegistry.family($0.deviceID, database: database) } }
+    var capabilities: RuleCapabilities { state.map { DeviceRegistry.capabilities($0.deviceID, database: database) } ?? [] }
+    var isOriginal: Bool { ruleFamily == .color }
     var hatchRemainingSeconds: Int {
         guard let care = state?.pet.dmc else { return 0 }
         return max(0,Int(ceil(care.eggStartedAt.addingTimeInterval(8).timeIntervalSince(simulationDate))))

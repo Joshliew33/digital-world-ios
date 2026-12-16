@@ -245,7 +245,7 @@ public enum DeveloperEngine {
         var next = state
         try TimeEngine.advance(&next,to: now,database: database)
         let i = next.activeIndex
-        var original = DeviceRegistry.isColor(next.deviceID)
+        var original = DeviceRegistry.family(next.deviceID, database: database) == .color
         switch action {
         case .selectSpecies(let id):
             let species = try database.species(id)

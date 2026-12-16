@@ -154,7 +154,7 @@ public struct ContentDatabase: Codable, Sendable {
                   (1...999).contains(s.weight), (0...8).contains(s.waste),
                   s.wins >= 0, s.battles >= s.wins, s.mistakes >= 0,
                   s.training >= 0, s.trainingAttempts >= s.training else { throw GameError.invalidData("养成数据越界") }
-            if DeviceRegistry.isColor(state.deviceID) {
+            if DeviceRegistry.family(state.deviceID, database: self) == .color {
                 guard let c = pet.dmc, let rule = colorRules(for: state.deviceID)?.roster[pet.speciesID], d.eggs.contains(pet.eggID),
                       (0...4).contains(c.hungerHearts), (0...4).contains(c.strengthHearts),
                       (0...7).contains(c.proteinOverdoses), (0...10).contains(c.meatBeyondFull),
@@ -191,7 +191,7 @@ public struct ContentDatabase: Codable, Sendable {
         if let modified = state.developerModifiedAt {
             guard modified.timeIntervalSince1970.isFinite, modified <= state.highWatermark else { throw GameError.invalidData("测试记录时间无效") }
         }
-        if DeviceRegistry.isColor(state.deviceID) {
+        if DeviceRegistry.family(state.deviceID, database: self) == .color {
             let initial = try egg(state.pet.eggID).species
             guard let c = state.dmc,(c.eggSpeciesID ?? "botamon") == initial,(0..<10).contains(c.trainingCycle),
                   c.trainingChoices.count <= 5, c.trainingChoices.count == c.trainingHits.count,

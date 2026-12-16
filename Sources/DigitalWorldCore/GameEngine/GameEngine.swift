@@ -9,10 +9,11 @@ public enum GameEngine {
                                database: ContentDatabase, at now: Date) throws {
         try TimeEngine.advance(&state, to: now, database: database)
         guard now >= state.highWatermark else { throw GameError.cannotAct("设备时间早于已保存时间，请恢复正确时间") }
-        if DeviceRegistry.isColor(state.deviceID) {
-            try DMCV1Engine.perform(action,state: &state,database: database,at: now)
-            return
-        }
+        try DeviceRegistry.engine(for: state.deviceID, database: database).perform(action, state: &state, database: database, at: now)
+    }
+    /// 旧实验规则与合集模式的照顾操作；调用方已完成时间结算。
+    static func legacyPerform(_ action: CareAction, state: inout GameState,
+                              database: ContentDatabase, at now: Date) throws {
         // Transaction: a rejected command never partly consumes items or changes a pet.
         var result = state
         let index = result.activeIndex

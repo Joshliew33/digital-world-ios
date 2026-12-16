@@ -20,7 +20,7 @@ public struct ConnectionBattleResult: Equatable, Sendable {
 }
 public enum ConnectionEngine {
     public static func fighter(for state: GameState,database: ContentDatabase,nonce: UUID = UUID()) throws -> ConnectionFighter {
-        guard DeviceRegistry.isColor(state.deviceID),state.pet.life == .alive,!state.pet.isEgg,!state.pet.sleeping,
+        guard DeviceRegistry.capabilities(state.deviceID, database: database).contains(.deviceLink),state.pet.life == .alive,!state.pet.isEgg,!state.pet.sleeping,
               !state.pet.stats.injured,state.pet.stats.dp > 0,state.training == nil,
               try database.species(state.pet.speciesID).stage.order >= Stage.rookie.order else { throw GameError.cannotAct("通信需要清醒、无伤、DP至少1的成长期以上伙伴") }
         guard state.playStyle == .sandbox || state.developerModifiedAt == nil else { throw GameError.cannotAct("修改过的档案只能在Sandbox参与测试对战") }
@@ -28,7 +28,7 @@ public enum ConnectionEngine {
                      strength: state.pet.dmc?.strengthHearts ?? 0,traited: state.pet.dmc?.traited ?? false,sandbox: state.playStyle == .sandbox,powerOverride: state.playStyle == .sandbox ? state.pet.developerTuning?.power : nil)
     }
     public static func validate(_ fighter: ConnectionFighter,database: ContentDatabase) throws {
-        guard fighter.protocolVersion == 2,DeviceRegistry.isColor(fighter.deviceID),(0...4).contains(fighter.strength),
+        guard fighter.protocolVersion == 2,DeviceRegistry.capabilities(fighter.deviceID, database: database).contains(.deviceLink),(0...4).contains(fighter.strength),
               try database.species(fighter.speciesID).stage.order >= Stage.rookie.order,
               database.colorRules(for: fighter.deviceID)?.roster[fighter.speciesID] != nil,
               fighter.sandbox || fighter.powerOverride == nil,

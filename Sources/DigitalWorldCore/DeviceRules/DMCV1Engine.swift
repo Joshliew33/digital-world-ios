@@ -269,7 +269,7 @@ public enum DMCV1Engine {
         state.lastTick = now; state.training = nil
     }
     public static func swapBackup(_ state: inout GameState,at now: Date) throws {
-        guard DeviceRegistry.isColor(state.deviceID), !state.pet.isEgg, state.pet.life != .dead, state.training == nil else { throw GameError.cannotAct("当前无法交换备份") }
+        guard DeviceRegistry.capabilities(state.deviceID).contains(.backupSwap), !state.pet.isEgg, state.pet.life != .dead, state.training == nil else { throw GameError.cannotAct("当前无法交换备份") }
         var result = state
         let current = result.activeIndex, backup = result.dmc!.backupPetID, waste = result.pet.stats.waste
         if let backup {

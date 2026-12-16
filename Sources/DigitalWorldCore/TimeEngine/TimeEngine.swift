@@ -13,10 +13,10 @@ public enum TimeEngine {
     /// A fixed home timezone prevents travel from rewriting a pet's sleep schedule.
     @discardableResult
     public static func advance(_ state: inout GameState, to now: Date, database: ContentDatabase) throws -> TimeReport {
-        if DeviceRegistry.isColor(state.deviceID) {
-            let report = try DMCV1Engine.advance(&state,to: now,database: database)
-            LifecycleManager.capture(&state); return report
-        }
+        try DeviceRegistry.engine(for: state.deviceID, database: database).advance(&state, to: now, database: database)
+    }
+    /// 旧实验规则与合集模式的时间结算。
+    static func legacyAdvance(_ state: inout GameState, to now: Date, database: ContentDatabase) throws -> TimeReport {
         guard now.timeIntervalSince1970.isFinite else { throw GameError.invalidData("时间无效") }
         let device = try database.device(state.deviceID)
         var report = TimeReport()
